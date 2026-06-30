@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Arellano Crew</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1c1c1e">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root {
+    --charcoal: #1c1c1e;
+    --charcoal-2: #2a2a2d;
+    --concrete: #f2f1ed;
+    --concrete-2: #e4e2db;
+    --orange: #ff6a13;
+    --orange-dim: #c95710;
+    --green: #2e9e4f;
+    --red: #d6443a;
+    --line: #3a3a3d;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--concrete);
+    color: var(--charcoal);
+    overscroll-behavior-y: contain;
+  }
+  #app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--concrete); display:flex; flex-direction:column; }
+
+  header.top {
+    background: var(--charcoal);
+    color: white;
+    padding: 18px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 50;
+  }
+  header.top .brand { font-weight: 800; font-size: 18px; letter-spacing: 0.3px; }
+  header.top .brand span { color: var(--orange); }
+  header.top .sub { font-size: 11px; color: #999; margin-top: 2px; }
+  .pill-btn {
+    background: var(--charcoal-2);
+    color: white; border: 1px solid var(--line);
+    padding: 8px 14px; border-radius: 100px; font-size: 13px; font-weight: 600;
+  }
+
+  nav.tabs {
+    display: flex; background: white; border-bottom: 1px solid #ddd;
+    position: sticky; top: 64px; z-index: 40;
+  }
+  nav.tabs button {
+    flex: 1; padding: 13px 0; background: none; border: none; font-size: 13px;
+    font-weight: 700; color: #999; border-bottom: 3px solid transparent;
+  }
+  nav.tabs button.active { color: var(--charcoal); border-bottom-color: var(--orange); }
+
+  main { flex: 1; padding: 18px; padding-bottom: 90px; }
+
+  .card {
+    background: white; border-radius: 14px; padding: 16px;
+    margin-bottom: 12px; border: 1px solid #e8e6df;
+  }
+  .card.active-job { border-left: 4px solid var(--green); }
+
+  .site-name { font-weight: 800; font-size: 16px; }
+  .site-addr { font-size: 12.5px; color: #777; margin-top: 2px; }
+  .badge {
+    display:inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.4px;
+    padding: 3px 9px; border-radius: 100px; text-transform: uppercase; margin-top: 8px;
+  }
+  .badge.upcoming { background: #fff1e6; color: var(--orange-dim); }
+  .badge.active { background: #e7f7ec; color: var(--green); }
+  .badge.done { background: #eee; color: #888; }
+
+  .btn {
+    width: 100%; padding: 13px; border-radius: 10px; border: none;
+    font-weight: 800; font-size: 14.5px; margin-top: 10px;
+  }
+  .btn-orange { background: var(--orange); color: white; }
+  .btn-red { background: var(--red); color: white; }
+  .btn-dark { background: var(--charcoal); color: white; }
+  .btn-outline { background: white; color: var(--charcoal); border: 1.5px solid var(--charcoal); }
+
+  .worker-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 16px;
+  }
+  .worker-chip {
+    background: white; border: 1.5px solid #ddd; border-radius: 12px; padding: 14px 6px;
+    text-align: center; font-weight: 700; font-size: 12.5px;
+  }
+  .worker-chip.selected { border-color: var(--orange); background: #fff1e6; color: var(--orange-dim); }
+  .worker-chip .status-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin: 0 auto 6px;
+  }
+  .worker-chip.clocked-in .status-dot { background: var(--green); }
+
+  .empty { text-align: center; color: #999; padding: 40px 10px; font-size: 14px; }
+
+  input, select, textarea {
+    width: 100%; padding: 12px; border: 1.5px solid #ddd; border-radius: 10px;
+    font-size: 14px; margin-bottom: 10px; background: white; font-family: inherit;
+  }
+  label { font-size: 12px; font-weight: 700; color: #777; margin-bottom: 4px; display:block; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  .fab {
+    position: fixed; bottom: 22px; right: 50%; transform: translateX(190px);
+    background: var(--orange); color: white; width: 54px; height: 54px; border-radius: 50%;
+    border: none; font-size: 26px; box-shadow: 0 6px 16px rgba(0,0,0,0.25); z-index: 60;
+  }
+  @media (max-width: 480px) { .fab { right: 22px; transform: none; } }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100;
+    display: flex; align-items: flex-end;
+  }
+  .modal {
+    background: white; width: 100%; max-width: 480px; margin: 0 auto; border-radius: 18px 18px 0 0;
+    padding: 22px 20px 30px; max-height: 85vh; overflow-y: auto;
+  }
+  .modal h3 { margin: 0 0 14px; font-size: 17px; }
+  .modal-close { float: right; background:none; border:none; font-size: 20px; color: #999; }
+
+  /* Calendar */
+  .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .cal-header h3 { margin: 0; font-size: 16px; }
+  .cal-header button { background: white; border: 1.5px solid #ddd; border-radius: 8px; width: 34px; height: 34px; font-size: 16px; }
+  .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .cal-dow { font-size: 10px; text-align: center; color: #999; font-weight: 700; padding-bottom: 4px; }
+  .cal-day {
+    aspect-ratio: 1; background: white; border-radius: 8px; border: 1px solid #eee;
+    font-size: 12px; padding: 4px; position: relative; display:flex; flex-direction:column;
+  }
+  .cal-day.outside { opacity: 0.3; }
+  .cal-day.today { border-color: var(--orange); border-width: 1.5px; }
+  .cal-day .dnum { font-weight: 700; }
+  .cal-day .dot-row { display:flex; gap:2px; flex-wrap:wrap; margin-top: auto; }
+  .cal-day .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+  .cal-day.selected { background: var(--charcoal); color: white; }
+  .day-jobs { margin-top: 16px; }
+  .day-jobs h4 { font-size: 12px; text-transform: uppercase; color: #999; margin: 0 0 8px; }
+
+  .login-screen {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 30px;
+  }
+  .login-screen .brand { font-size: 24px; font-weight: 800; margin-bottom: 30px; }
+  .login-screen .brand span { color: var(--orange); }
+  .login-screen input { max-width: 260px; text-align: center; letter-spacing: 4px; font-size: 18px; }
+  .login-screen .btn { max-width: 260px; }
+  .err { color: var(--red); font-size: 12.5px; text-align: center; margin-top: -4px; margin-bottom: 10px; }
+
+  .toast {
+    position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+    background: var(--charcoal); color: white; padding: 11px 20px; border-radius: 100px;
+    font-size: 13px; font-weight: 600; z-index: 200; opacity: 0; transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
